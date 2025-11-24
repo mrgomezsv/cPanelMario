@@ -1,0 +1,86 @@
+<div class="site-list-container">
+  <div class="header">
+    <h1>Panel de Control - Gestión de Sitios Web</h1>
+    <p class="subtitle">Gestiona y controla el acceso a tus sitios web desplegados</p>
+  </div>
+
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando sitios...</p>
+  </div>
+
+  <div class="error-container" *ngIf="error && !loading">
+    <div class="error-message">
+      <span class="error-icon">⚠️</span>
+      <p>{{ error }}</p>
+      <button class="btn-retry" (click)="loadSites()">Reintentar</button>
+    </div>
+  </div>
+
+  <div class="sites-grid" *ngIf="!loading && !error">
+    <div class="site-card" *ngFor="let site of sites" [class.disabled]="!site.enabled">
+      <div class="site-header">
+        <div class="site-info">
+          <h2 class="site-name">{{ site.name }}</h2>
+          <p class="site-domain">{{ site.domain }}</p>
+        </div>
+        <div class="site-status">
+          <span class="status-badge" [ngClass]="getStatusClass(site.status)">
+            {{ getStatusText(site.status) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="site-body">
+        <div class="site-details">
+          <div class="detail-item" *ngIf="site.description">
+            <span class="detail-label">Descripción:</span>
+            <span class="detail-value">{{ site.description }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">URL:</span>
+            <a [href]="site.url" target="_blank" class="detail-link">{{ site.url }}</a>
+          </div>
+          <div class="detail-item" *ngIf="site.serverIp">
+            <span class="detail-label">Servidor:</span>
+            <span class="detail-value">{{ site.serverIp }}</span>
+          </div>
+          <div class="detail-item" *ngIf="site.lastDeploy">
+            <span class="detail-label">Último despliegue:</span>
+            <span class="detail-value">{{ site.lastDeploy | date:'short' }}</span>
+          </div>
+        </div>
+
+        <div class="site-actions">
+          <div class="toggle-container">
+            <label class="toggle-label">
+              <span class="toggle-text">{{ site.enabled ? 'Habilitado' : 'Deshabilitado' }}</span>
+              <div class="toggle-switch" [class.active]="site.enabled">
+                <input 
+                  type="checkbox" 
+                  [checked]="site.enabled" 
+                  (change)="toggleSite(site)"
+                  class="toggle-input"
+                >
+                <span class="toggle-slider"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-footer" *ngIf="!site.enabled">
+        <div class="disabled-banner">
+          <span class="disabled-icon">🔒</span>
+          <span>Este sitio está deshabilitado y no es accesible para los usuarios</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !error && sites.length === 0">
+    <div class="empty-icon">📭</div>
+    <h3>No hay sitios configurados</h3>
+    <p>Agrega sitios web para comenzar a gestionarlos desde este panel.</p>
+  </div>
+</div>
